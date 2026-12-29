@@ -251,6 +251,89 @@ test('activity edit, reorder, and word export are public; only delete stays behi
   assert.doesNotMatch(sql, /service_role/);
 });
 
+test('optional volunteer count and assembly labels are on both activity forms', () => {
+  const submit = readFileSync(join(root, 'submit/index.html'), 'utf8');
+  const manage = readFileSync(join(root, 'manage/index.html'), 'utf8');
+  const submitJs = readFileSync(join(root, 'src/submit.js'), 'utf8');
+  const manageJs = readFileSync(join(root, 'src/manage.js'), 'utf8');
+  const data = readFileSync(join(root, 'src/data.js'), 'utf8');
+  const admin = readFileSync(join(root, 'src/admin.js'), 'utf8');
+
+  for (const html of [submit, manage]) {
+    assert.match(html, /集合時間（如適用）/);
+    assert.match(html, /集合地點（如適用）/);
+    assert.match(html, /義工協助人數（如適用）/);
+    assert.match(html, /name="volunteerCount"/);
+    assert.doesNotMatch(html, /name="volunteerCount"[^>]*required/);
+    assert.equal((html.match(/name="assemblyTime"/g) || []).length, 1);
+    assert.equal((html.match(/name="assemblyPlace"/g) || []).length, 1);
+    assert.equal((html.match(/name="volunteerCount"/g) || []).length, 1);
+  }
+
+  assert.match(submitJs, /'volunteerCount'/);
+  assert.match(manageJs, /editForm\.volunteerCount\.value = item\.volunteerCount/);
+  assert.match(data, /volunteerCount: 80/);
+  assert.match(data, /volunteerCount: row\.volunteer_count \|\| ''/);
+  assert.match(data, /volunteer_count: fields\.volunteerCount/);
+  assert.match(data, /volunteer_count,fee/);
+  assert.match(admin, /\['volunteerCount', '義工協助人數'\]/);
+});
+
+test('details Word export prints volunteer count only when filled', async () => {
+  const filled = await docxXml(
+    await buildDetailsDoc([
+      {
+        number: '1',
+        name: '春季義工日',
+        series: '興趣及運動系列',
+        quota: '30 人',
+        volunteerCount: '2 人',
+        assemblyTime: '下午2:15',
+        assemblyPlace: '地下大堂入口',
+      },
+    ])
+  );
+  assert.match(filled, /義工協助人數/);
+  assert.match(filled, /2 人/);
+  assert.match(filled, /集合時間/);
+  assert.match(filled, /集合地點/);
+  assert.doesNotMatch(filled, /集合時間（如適用）/);
+  assert.doesNotMatch(filled, /集合地點（如適用）/);
+  assert.doesNotMatch(filled, /w:highlight/);
+  assert.doesNotMatch(filled, /FFFF00/i);
+
+  const empty = await docxXml(
+    await buildDetailsDoc([
+      {
+        number: '1',
+        name: '春季義工日',
+        series: '興趣及運動系列',
+        quota: '30 人',
+        volunteerCount: '   ',
+      },
+    ])
+  );
+  assert.match(empty, /名額/);
+  assert.doesNotMatch(empty, /義工協助人數/);
+});
+
+test('volunteer count migration is idempotent and does not change policies or existing columns', () => {
+  const sql = readFileSync(
+    join(root, 'supabase/migrations/20261229071000_add_volunteer_count.sql'),
+    'utf8'
+  );
+  const statements = sql
+    .split('\n')
+    .filter((line) => !line.trim().startsWith('--'))
+    .join('\n');
+  assert.match(statements, /add column if not exists volunteer_count text default ''/);
+  assert.doesNotMatch(statements, /drop column/i);
+  assert.doesNotMatch(statements, /drop policy/i);
+  assert.doesNotMatch(statements, /create policy/i);
+  assert.doesNotMatch(statements, /update public\.submissions/i);
+  assert.doesNotMatch(statements, /delete from/i);
+});
+
 test('source does not ship secrets, submission dumps, or mainland import/export wording', () => {
   const files = [];
   function walk(dir) {
@@ -260,7 +343,7 @@ test('source does not ship secrets, submission dumps, or mainland import/export 
       else if (/\.(js|html|css|md|yml)$/.test(name)) files.push(path);
     }
   }
-  ['src', 'lib', 'submit', 'manage', 'calendar', 'admin', '.github'].forEach((dir) => walk(join(root, dir)));
+  ['src', 'lib', 'submit', 'manage', 'calendar', 'admin', 'supabase', '.github'].forEach((dir) => walk(join(root, dir)));
   files.push(join(root, 'index.html'), join(root, 'README.md'), join(root, 'package.json'));
   const banned = ['service_role', '導出', '導入', 'submissions.json', 'ADMIN_PASSWORD'];
   for (const file of files) {

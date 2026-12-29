@@ -32,6 +32,7 @@ const LABELS = [
   ['assemblyPlace', '集合地點'],
   ['audience', '對象'],
   ['quota', '名額'],
+  ['volunteerCount', '義工協助人數'],
   ['fee', '費用'],
   ['contact', '負責人'],
   ['notes', '備註'],

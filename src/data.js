@@ -25,6 +25,7 @@ const LIMITS = {
   assemblyPlace: 300,
   audience: 300,
   quota: 80,
+  volunteerCount: 80,
   fee: 120,
   contact: 120,
   notes: 2000,
@@ -74,6 +75,7 @@ export function fromRow(row) {
     location: row.location || '',
     audience: row.audience || '',
     quota: row.quota || '',
+    volunteerCount: row.volunteer_count || '',
     fee: row.fee || '',
     contact: row.contact || '',
     notes: row.notes || '',
@@ -153,6 +155,7 @@ function catalogSubmission(item) {
     assemblyPlace: item.assemblyPlace || '',
     audience: item.audience || '',
     quota: item.quota || '',
+    volunteerCount: item.volunteerCount || '',
     fee: item.fee || '',
     contact: item.contact || '',
     notes: item.notes || '',
@@ -163,7 +166,7 @@ export async function fetchCatalog() {
   const { data, error } = await supabase
     .from('submissions')
     .select(
-      'id,period,name,series,summary,content,date,time,location,assembly_time,assembly_place,audience,quota,fee,contact,notes,sort_order,submitted_at'
+      'id,period,name,series,summary,content,date,time,location,assembly_time,assembly_place,audience,quota,volunteer_count,fee,contact,notes,sort_order,submitted_at'
     )
     .limit(5000);
   if (error) throw asError(error, '載入活動列表失敗');
@@ -199,6 +202,7 @@ export async function createSubmission(period, input) {
     assembly_place: fields.assemblyPlace,
     audience: fields.audience,
     quota: fields.quota,
+    volunteer_count: fields.volunteerCount,
     fee: fields.fee,
     contact: fields.contact,
     notes: fields.notes,
@@ -289,6 +293,7 @@ export async function updateSubmission(id, period, input) {
     assembly_place: fields.assemblyPlace,
     audience: fields.audience,
     quota: fields.quota,
+    volunteer_count: fields.volunteerCount,
     fee: fields.fee,
     contact: fields.contact,
     notes: fields.notes,

@@ -137,6 +137,7 @@ if (period) {
     editForm.assemblyPlace.value = item.assemblyPlace || '';
     editForm.audience.value = item.audience || '';
     editForm.quota.value = item.quota || '';
+    editForm.volunteerCount.value = item.volunteerCount || '';
     editForm.fee.value = item.fee || '';
     editForm.contact.value = item.contact || '';
     editForm.notes.value = item.notes || '';

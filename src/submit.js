@@ -34,6 +34,7 @@ if (period) {
     'assemblyPlace',
     'audience',
     'quota',
+    'volunteerCount',
     'fee',
     'contact',
     'notes',

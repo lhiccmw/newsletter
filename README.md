@@ -107,7 +107,7 @@ npm run preview
 
 ## 資料
 
-交稿存在 Supabase `public.submissions`（snake_case）。時間同地點、集合時間同集合地點喺表單並排。網站唔會再把交稿寫入本機資料檔。
+交稿存在 Supabase `public.submissions`（snake_case）。時間同地點、集合時間同集合地點喺表單並排。集合時間、集合地點同義工協助人數都係選填（如適用）。網站唔會再把交稿寫入本機資料檔。新欄 `volunteer_count` 嘅 migration 喺 `supabase/migrations/20261229071000_add_volunteer_count.sql`，要喺專案「通訊稿收集」（ref `upbjjbrqtlrpznnyydbx`）執行之後，先部署會寫入呢欄嘅網站。
 
 讀取同新增維持公開。編輯同拖曳排序要靠 `submissions_public_update`，匿名同已登入都可以 `UPDATE`。刪除仍然只靠 `submissions_admin_delete`（已登入而且 `private.is_admin()`）。Word 匯出只係讀公開資料，再喺瀏覽器組檔，唔使再加政策。
 
